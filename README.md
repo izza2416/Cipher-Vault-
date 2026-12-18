@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CIPHER VAULT
 
 A console-based C++ DSA project for managing, encrypting, analyzing, and processing messages.
@@ -34,3 +35,7 @@ cipher_vault.exe
 ## Important note
 
 The project persists messages only. Runtime structures such as history, queues, stacks, graph relationships, and the BST index are rebuilt or start empty when the program restarts. Graph edges and history are not currently stored in the file.
+=======
+# Cipher-Vault
+CIPHER VAULT is an interactive cryptanalysis and compression system that analyzes encrypted messages, helps users decrypt them, and applies Huffman coding for efficient data compression.
+>>>>>>> 6366207188db8713268044df46a9a280ac0cfb8a
