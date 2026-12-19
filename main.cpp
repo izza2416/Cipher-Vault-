@@ -831,3 +831,63 @@ void merge(int a[], int l, int mid, int r) {
     delete[] L;
     delete[] R;
 }
+void mergeSort(int a[], int l, int r) {
+    if (l < r) {
+        int m = l + (r - l) / 2;
+
+        mergeSort(a, l, m);
+        mergeSort(a, m + 1, r);
+
+        merge(a, l, m, r);
+    }
+}
+
+// ---------------- CIPHERS ----------------
+
+string caesarEncrypt(string s, int key) {
+    key = ((key % 26) + 26) % 26;
+
+    for (int i = 0; i < (int)s.length(); i++) {
+        if (s[i] >= 'a' && s[i] <= 'z') {
+            s[i] = char((s[i] - 'a' + key) % 26 + 'a');
+        }
+        else if (s[i] >= 'A' && s[i] <= 'Z') {
+            s[i] = char((s[i] - 'A' + key) % 26 + 'A');
+        }
+    }
+
+    return s;
+}
+
+string caesarDecrypt(string s, int key) {
+    return caesarEncrypt(s, 26 - ((key % 26 + 26) % 26));
+}
+
+string reverseCipher(string s) {
+    int i = 0;
+    int j = (int)s.length() - 1;
+
+    while (i < j) {
+        char c = s[i];
+        s[i] = s[j];
+        s[j] = c;
+
+        i++;
+        j--;
+    }
+
+    return s;
+}
+
+string atbashCipher(string s) {
+    for (int i = 0; i < (int)s.length(); i++) {
+        if (s[i] >= 'a' && s[i] <= 'z') {
+            s[i] = char('z' - (s[i] - 'a'));
+        }
+        else if (s[i] >= 'A' && s[i] <= 'Z') {
+            s[i] = char('Z' - (s[i] - 'A'));
+        }
+    }
+
+    return s;
+}
