@@ -891,3 +891,70 @@ string atbashCipher(string s) {
 
     return s;
 }
+
+// ---------------- FILE HANDLING ----------------
+
+
+void saveMessages(viewmsg& msgs) {
+    ofstream out("messages.txt");
+
+    if (!out) {
+        cout << "Error opening file for saving" << endl;
+        return;
+    }
+
+    node* p = msgs.head;
+
+    while (p != NULL) {
+        // Pipe separators allow messages to contain spaces.
+        out << p->id << "|" << p->type << "|" << p->msg << endl;
+        p = p->next;
+    }
+
+    out.close();
+    cout << "Messages saved successfully" << endl;
+}
+
+int loadMessages(viewmsg& msgs) {
+    ifstream in("messages.txt");
+
+    if (!in) {
+        cout << "No saved file found. Starting with an empty vault." << endl;
+        return 1;
+    }
+
+    string line;
+    int maxid = 0;
+
+    while (getline(in, line)) {
+        size_t first = line.find('|');
+        size_t second = line.find('|', first == string::npos ? first : first + 1);
+
+        if (first == string::npos || second == string::npos) {
+            // Ignore malformed or old-format lines safely.
+            continue;
+        }
+
+        int id;
+        try {
+            id = stoi(line.substr(0, first));
+        }
+        catch (...) {
+            continue;
+        }
+
+        string type = line.substr(first + 1, second - first - 1);
+        string msg = line.substr(second + 1);
+
+        if (id > 0 && !msg.empty() && msgs.searchmsg(id) == NULL) {
+            msgs.addmsg(id, msg, type);
+            if (id > maxid) {
+                maxid = id;
+            }
+        }
+    }
+
+    in.close();
+    cout << "Messages loaded successfully" << endl;
+    return maxid + 1;
+}
