@@ -17,4 +17,8 @@ string convertToString(int num) {
         num = num / 10;
     }
     return result;
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> cab67fb (My contribution)
