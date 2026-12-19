@@ -958,3 +958,572 @@ int loadMessages(viewmsg& msgs) {
     cout << "Messages loaded successfully" << endl;
     return maxid + 1;
 }
+int main() {
+
+    viewmsg messages;
+    hashTable index;
+    historyList history;
+    cipherList ciphers;
+
+    arrayStack undoStack;
+    linkedStack decryptedStack;
+
+    arrayQueue encryptQueue;
+    linkedQueue crackQueue;
+
+    messageBST bst;
+    messageGraph graph;
+
+    int nextId = 1;
+
+    nextId = loadMessages(messages);
+
+    index.rebuild(messages);
+    bst.rebuild(messages);
+    graph.rebuild(messages);
+
+    int choice;
+
+    do {
+        cout << endl;
+        cout << "========== CIPHER VAULT ==========" << endl;
+        cout << "1. Message Management" << endl;
+        cout << "2. Message Analysis and Sorting" << endl;
+        cout << "3. Encryption and Decryption" << endl;
+        cout << "4. Automatic Codebreaking" << endl;
+        cout << "5. Processing Center" << endl;
+        cout << "6. Graph and Binary Search Tree" << endl;
+        cout << "7. Admin, History and Exit" << endl;
+
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        // -------- OPTION 1: MESSAGE MANAGEMENT --------
+
+        if (choice == 1) {
+            int c;
+
+            do {
+                cout << endl;
+                cout << "1. Add Message" << endl;
+                cout << "2. View Messages" << endl;
+                cout << "3. Search Message" << endl;
+                cout << "4. Update Message" << endl;
+                cout << "5. Delete Message" << endl;
+                cout << "6. Back" << endl;
+
+                cout << "Enter choice: ";
+                cin >> c;
+
+                if (c == 1) {
+                    string s;
+
+                    cout << "Enter message: ";
+                    getline(cin >> ws, s);
+
+                    messages.addmsg(nextId, s, "original");
+
+                    node* p = messages.searchmsg(nextId);
+
+                    if (p != NULL) {
+                        index.insert(p);
+                        bst.insert(nextId);
+                        graph.addVertex(nextId);
+
+                        history.add("Added message ID " + to_string(nextId));
+                        undoStack.push(nextId);
+
+                        cout << "Message added with ID " << nextId << endl;
+                        nextId++;
+                        saveMessages(messages);
+                    }
+                }
+
+                else if (c == 2) {
+                    messages.display();
+                }
+
+                else if (c == 3) {
+                    int id;
+
+                    cout << "Enter ID: ";
+                    cin >> id;
+
+                    node* p = index.search(id);
+
+                    if (p != NULL) {
+                        cout << "ID: " << p->id << endl;
+                        cout << "Type: " << p->type << endl;
+                        cout << "Message: " << p->msg << endl;
+                    }
+                    else {
+                        cout << "Message not found" << endl;
+                    }
+                }
+
+                else if (c == 4) {
+                    int id;
+                    string s;
+
+                    cout << "Enter ID: ";
+                    cin >> id;
+                    cout << "Enter new message: ";
+                    getline(cin >> ws, s);
+
+                    node* p = messages.searchmsg(id);
+
+                    if (p == NULL) {
+                        cout << "Message not found" << endl;
+                    }
+                    else {
+                        messages.update(id, s);
+                        history.add("Updated message ID " + to_string(id));
+                        saveMessages(messages);
+                    }
+                }
+
+                else if (c == 5) {
+                    int id;
+
+                    cout << "Enter ID: ";
+                    cin >> id;
+
+                    if (messages.erase(id)) {
+                        index.rebuild(messages);
+                        bst.rebuild(messages);
+                        graph.rebuild(messages);
+
+                        history.add("Deleted message ID " + to_string(id));
+
+                        cout << "Message deleted" << endl;
+                        saveMessages(messages);
+                    }
+                    else {
+                        cout << "Message not found" << endl;
+                    }
+                }
+
+            } while (c != 6);
+        }
+
+        // -------- OPTION 2: ANALYSIS AND SORTING --------
+
+        else if (choice == 2) {
+            int c;
+
+            cout << "1. Character Frequency" << endl;
+            cout << "2. Sort Message IDs" << endl;
+
+            cout << "Enter choice: ";
+            cin >> c;
+
+            if (c == 1) {
+                int id;
+
+                cout << "Enter message ID: ";
+                cin >> id;
+
+                node* p = index.search(id);
+
+                if (p == NULL) {
+                    cout << "Message not found" << endl;
+                }
+                else {
+                    int f[256] = {0};
+
+                    for (unsigned char ch : p->msg) {
+                        f[ch]++;
+                    }
+
+                    for (int i = 0; i < 256; i++) {
+                        if (f[i] > 0) {
+                            cout << char(i) << " : " << f[i] << endl;
+                        }
+                    }
+                }
+            }
+
+            else if (c == 2) {
+                int a[500];
+                int n = 0;
+
+                node* p = messages.head;
+
+                while (p != NULL && n < 500) {
+                    a[n] = p->id;
+                    n++;
+                    p = p->next;
+                }
+
+                int alg;
+
+                cout << "1. Bubble Sort" << endl;
+                cout << "2. Insertion Sort" << endl;
+                cout << "3. Merge Sort" << endl;
+
+                cout << "Enter choice: ";
+                cin >> alg;
+
+                if (alg == 1) {
+                    bubbleSort(a, n);
+                }
+                else if (alg == 2) {
+                    insertionSort(a, n);
+                }
+                else if (alg == 3 && n > 0) {
+                    mergeSort(a, 0, n - 1);
+                }
+
+                for (int i = 0; i < n; i++) {
+                    cout << a[i] << " ";
+                }
+
+                cout << endl;
+            }
+        }
+
+        // -------- OPTION 3: ENCRYPTION AND DECRYPTION --------
+
+        else if (choice == 3) {
+            int c, id, key;
+
+            cout << "1. Encrypt" << endl;
+            cout << "2. Decrypt" << endl;
+            cout << "3. Show Cipher Rotation" << endl;
+
+            cout << "Enter choice: ";
+            cin >> c;
+
+            if (c == 3) {
+                ciphers.show();
+            }
+
+            else {
+                cout << "Enter message ID: ";
+                cin >> id;
+
+                node* p = index.search(id);
+
+                if (p == NULL) {
+                    cout << "Message not found" << endl;
+                }
+
+                else if (c == 1) {
+                    if (p->type != "original") {
+                        cout << "Select an original message" << endl;
+                    }
+                    else {
+                        cout << "Enter key: ";
+                        cin >> key;
+
+                        string result = caesarEncrypt(p->msg, key);
+
+                        messages.addmsg(nextId, result, "encrypted");
+
+                        index.rebuild(messages);
+                        bst.insert(nextId);
+                        graph.addVertex(nextId);
+
+                        history.add("Encrypted message ID " + to_string(id));
+
+                        cout << "Encrypted message: " << result << endl;
+                        cout << "New ID: " << nextId << endl;
+
+                        nextId++;
+                        saveMessages(messages);
+                    }
+                }
+
+                else if (c == 2) {
+                    if (p->type != "encrypted") {
+                        cout << "Select an encrypted message" << endl;
+                    }
+                    else {
+                        cout << "Enter key: ";
+                        cin >> key;
+
+                        string result = caesarDecrypt(p->msg, key);
+
+                        messages.addmsg(nextId, result, "decrypted");
+
+                        index.rebuild(messages);
+                        bst.insert(nextId);
+                        graph.addVertex(nextId);
+
+                        decryptedStack.push(nextId);
+
+                        history.add("Decrypted message ID " + to_string(id));
+
+                        cout << "Decrypted message: " << result << endl;
+                        cout << "New ID: " << nextId << endl;
+
+                        nextId++;
+                        saveMessages(messages);
+                    }
+                }
+
+                else {
+                    cout << "Invalid choice" << endl;
+                }
+            }
+        }
+
+        // -------- OPTION 4: AUTOMATIC CODEBREAKING --------
+
+        else if (choice == 4) {
+            int id;
+
+            cout << "Enter encrypted message ID: ";
+            cin >> id;
+
+            node* p = index.search(id);
+
+            if (p == NULL || p->type != "encrypted") {
+                cout << "Encrypted message not found" << endl;
+            }
+            else {
+                for (int k = 1; k <= 25; k++) {
+                    cout << "Possible key " << k << ": ";
+                    cout << caesarDecrypt(p->msg, k) << endl;
+                }
+
+                crackQueue.enqueue(id);
+
+                history.add("Codebreaking request for ID " + to_string(id));
+            }
+        }
+
+        // -------- OPTION 5: PROCESSING CENTER --------
+
+        else if (choice == 5) {
+            int c, x;
+
+            cout << "1. Add Encryption Request" << endl;
+            cout << "2. Process Encryption Queue" << endl;
+            cout << "3. Add Codebreaking Request" << endl;
+            cout << "4. Process Codebreaking Queue" << endl;
+            cout << "5. Undo Last Added Message" << endl;
+            cout << "6. Show Stacks and Queues" << endl;
+
+            cout << "Enter choice: ";
+            cin >> c;
+
+            if (c == 1) {
+                cout << "Enter message ID: ";
+                cin >> x;
+
+                if (index.search(x) != NULL) {
+                    encryptQueue.enqueue(x);
+                    cout << "Encryption request added" << endl;
+                }
+                else {
+                    cout << "Message not found" << endl;
+                }
+            }
+
+            else if (c == 2) {
+                while (encryptQueue.dequeue(x)) {
+                    node* p = index.search(x);
+
+                    if (p != NULL && p->type == "original") {
+                        string r = caesarEncrypt(p->msg, 3);
+
+                        messages.addmsg(nextId, r, "encrypted");
+
+                        index.rebuild(messages);
+                        bst.insert(nextId);
+                        graph.addVertex(nextId);
+
+                        history.add("Queued encryption of ID " + to_string(x));
+
+                        cout << "Message " << x << " encrypted as ID ";
+                        cout << nextId << ": " << r << endl;
+
+                        nextId++;
+                        saveMessages(messages);
+                    }
+                }
+            }
+
+            else if (c == 3) {
+                cout << "Enter encrypted message ID: ";
+                cin >> x;
+
+                node* p = index.search(x);
+
+                if (p != NULL && p->type == "encrypted") {
+                    crackQueue.enqueue(x);
+                    cout << "Codebreaking request added" << endl;
+                }
+                else {
+                    cout << "Encrypted message not found" << endl;
+                }
+            }
+
+            else if (c == 4) {
+                while (crackQueue.dequeue(x)) {
+                    node* p = index.search(x);
+
+                    if (p != NULL) {
+                        cout << "Request " << x << ":" << endl;
+
+                        for (int k = 1; k <= 25; k++) {
+                            cout << "Key " << k << ": ";
+                            cout << caesarDecrypt(p->msg, k) << " ";
+                            cout << endl;
+                        }
+                    }
+                }
+            }
+
+            else if (c == 5) {
+                if (undoStack.pop(x)) {
+                    if (messages.erase(x)) {
+                        index.rebuild(messages);
+                        bst.rebuild(messages);
+                        graph.rebuild(messages);
+
+                        history.add("Undo: removed message ID " + to_string(x));
+
+                        cout << "Removed message ID " << x << endl;
+                        saveMessages(messages);
+                    }
+                    else {
+                        cout << "That message is no longer available" << endl;
+                    }
+                }
+                else {
+                    cout << "Nothing to undo" << endl;
+                }
+            }
+
+            else if (c == 6) {
+                cout << "Array undo stack: ";
+                undoStack.show();
+
+                cout << "Linked decrypted stack: ";
+                decryptedStack.show();
+
+                cout << "Array encryption queue: ";
+                encryptQueue.show();
+
+                cout << "Linked codebreaking queue: ";
+                crackQueue.show();
+            }
+
+            else {
+                cout << "Invalid choice" << endl;
+            }
+        }
+
+        // -------- OPTION 6: GRAPH AND BST --------
+
+        else if (choice == 6) {
+            int c, a, b;
+
+            cout << "1. Add Graph Relationship" << endl;
+            cout << "2. Show Graph" << endl;
+            cout << "3. BFS" << endl;
+            cout << "4. DFS" << endl;
+            cout << "5. BST Traversals" << endl;
+            cout << "6. Search BST ID" << endl;
+            cout << "7. Delete BST ID" << endl;
+
+            cout << "Enter choice: ";
+            cin >> c;
+
+            if (c == 1) {
+                cout << "Enter two existing message IDs: ";
+                cin >> a >> b;
+
+                graph.addEdge(a, b);
+            }
+
+            else if (c == 2) {
+                graph.show();
+            }
+
+            else if (c == 3) {
+                cout << "Enter starting ID: ";
+                cin >> a;
+
+                graph.bfs(a);
+            }
+
+            else if (c == 4) {
+                cout << "Enter starting ID: ";
+                cin >> a;
+
+                graph.dfs(a);
+            }
+
+            else if (c == 5) {
+                bst.traversals();
+            }
+
+            else if (c == 6) {
+                cout << "Enter ID: ";
+                cin >> a;
+
+                if (bst.search(a)) {
+                    cout << "Found" << endl;
+                }
+                else {
+                    cout << "Not found" << endl;
+                }
+            }
+
+            else if (c == 7) {
+                cout << "Enter ID: ";
+                cin >> a;
+
+                bst.erase(a);
+
+                cout << "Removed from BST index only" << endl;
+            }
+        }
+
+        // -------- OPTION 7: ADMIN, HISTORY AND EXIT --------
+
+        else if (choice == 7) {
+            int c;
+
+            cout << "1. View History Forward" << endl;
+            cout << "2. View History Backward" << endl;
+            cout << "3. Save Messages" << endl;
+            cout << "4. Exit" << endl;
+
+            cout << "Enter choice: ";
+            cin >> c;
+
+            if (c == 1) {
+                history.showForward();
+            }
+
+            else if (c == 2) {
+                history.showBackward();
+            }
+
+            else if (c == 3) {
+                saveMessages(messages);
+            }
+
+            else if (c == 4) {
+                saveMessages(messages);
+                cout << "Goodbye!" << endl;
+            }
+
+            else {
+                cout << "Invalid choice" << endl;
+            }
+        }
+
+        else {
+            cout << "Invalid choice" << endl;
+        }
+
+    } while (choice != 7);
+
+    return 0;
+}
+
